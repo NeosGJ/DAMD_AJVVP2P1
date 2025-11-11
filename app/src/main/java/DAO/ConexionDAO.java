@@ -40,8 +40,11 @@ public class ConexionDAO {
         boolean estado = true;
         DatosDTO datosDTO;
         Json_Clase conversion = new Json_Clase();
-        String[] columnas = new String[]{DatosHelper.TABLA.ID, DatosHelper.TABLA.NOMBRE, DatosHelper.TABLA.EDAD, DatosHelper.TABLA.CORREO};
+        String[] columnas = new String[]{DatosHelper.TABLA.ID, DatosHelper.TABLA.NOMBRE, DatosHelper.TABLA.EDAD, DatosHelper.TABLA.CORREO, DatosHelper.TABLA.TELEFONO};
         Cursor cursor = sqLiteDatabase.query(DatosHelper.TABLA.NOMBRETABLA, columnas, null, null, null, null, null);
+
+        ListaDatos.clear(); // Limpiamos lista antes de leer
+
         if(cursor.getColumnCount() > 0){
             cursor.moveToFirst();
             while(!cursor.isAfterLast()){
@@ -50,10 +53,12 @@ public class ConexionDAO {
                 datosDTO.setNombre(cursor.getString(1));
                 datosDTO.setEdad(cursor.getString(2));
                 datosDTO.setCorreo(cursor.getString(3));
+                datosDTO.setTelefono(cursor.getString(4));
                 ListaDatos.add(conversion.toJson(datosDTO));
                 cursor.moveToNext();
             }
         }
+        cursor.close();
         return estado;
     }
 

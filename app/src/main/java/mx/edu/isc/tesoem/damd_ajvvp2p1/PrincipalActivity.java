@@ -5,10 +5,8 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.GridView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -18,6 +16,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,11 +30,13 @@ public class PrincipalActivity extends AppCompatActivity {
 
 
     List<String> infoDatos = new ArrayList<>();
-    List<String> datosgv = new ArrayList<>();
-    EditText txtnombre, txtcorreo, txtedad, txtid;
-    GridView gvdatos;
+    List<DatosDTO> listaDeDatos = new ArrayList<>();
+    EditText txtnombre, txtcorreo, txtedad, txtid, txttelefono;
+
+    RecyclerView rvDatos;
+    DatosAdapter adaptador;
+
     Button btnNuevo, btnEditar, btnEliminar;
-    ArrayAdapter<String> adaptador;
     private int posicionSeleccionada = -1;
     private ActivityResultLauncher<Intent> activityResultLauncher;
 
@@ -53,48 +55,43 @@ public class PrincipalActivity extends AppCompatActivity {
         txtcorreo = findViewById(R.id.txtcorreo);
         txtedad = findViewById(R.id.txtedad);
         txtid = findViewById(R.id.txtid);
-        gvdatos = findViewById(R.id.gvdatos);
+        txttelefono = findViewById(R.id.txttelefono);
+        rvDatos = findViewById(R.id.rvDatos);
         btnNuevo = findViewById(R.id.btnNuevo);
         btnEditar = findViewById(R.id.btnEditar);
         btnEliminar = findViewById(R.id.btnEliminar);
+
+        txtid.setFocusable(false);
+        txtnombre.setFocusable(false);
+        txtedad.setFocusable(false);
+        txtcorreo.setFocusable(false);
+        txttelefono.setFocusable(false);
+
+        rvDatos.setLayoutManager(new LinearLayoutManager(this)); // AÑADIDO
 
         activityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
                     if (result.getResultCode() == Activity.RESULT_OK) {
                         Toast.makeText(this, "Operación exitosa. Actualizando...", Toast.LENGTH_SHORT).show();
-                        cargarDatosEnGridView();
+                        cargarDatos(); // MODIFICADO
                         limpiarCampos();
                     } else {
                         Toast.makeText(this, "Operación cancelada.", Toast.LENGTH_SHORT).show();
                     }
                 });
 
-        adaptador = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, datosgv);
-        gvdatos.setAdapter(adaptador);
-        gvdatos.setOnItemClickListener((parent, view, position, id) -> {
-            posicionSeleccionada = position;
-            int rowIndex = position / 4;
-            int dataStartIndex = rowIndex * 4;
 
-            if (dataStartIndex + 3 < datosgv.size()) {
-                txtid.setText(datosgv.get(dataStartIndex));
-                txtnombre.setText(datosgv.get(dataStartIndex + 1));
-                txtedad.setText(datosgv.get(dataStartIndex + 2));
-                txtcorreo.setText(datosgv.get(dataStartIndex + 3));
-            }
-        });
-
-        cargarDatosEnGridView();
+        cargarDatos();
 
         btnNuevo.setOnClickListener(this::btnNuevo);
         btnEditar.setOnClickListener(this::btnEditar);
         btnEliminar.setOnClickListener(this::btnEliminar);
     }
 
-    private void cargarDatosEnGridView() {
+    private void cargarDatos() {
         infoDatos.clear();
-        datosgv.clear();
+        listaDeDatos.clear();
 
         ConexionDAO conexionDAO = new ConexionDAO(this);
         conexionDAO.open();
@@ -104,22 +101,32 @@ public class PrincipalActivity extends AppCompatActivity {
         if (conexionDAO.LeerTodos()) {
             infoDatos = conexionDAO.RegresaLista();
             if (!infoDatos.isEmpty()) {
-                gvdatos.setNumColumns(4);
 
                 for (String sdatos : infoDatos) {
                     datos = conversion.toClase(sdatos);
-                    datosgv.add(String.valueOf(datos.getId()));
-                    datosgv.add(datos.getNombre());
-                    datosgv.add(datos.getEdad());
-                    datosgv.add(datos.getCorreo());
+                    listaDeDatos.add(datos); // Añadimos el objeto DTO
                 }
             } else {
-                gvdatos.setNumColumns(1);
-                datosgv.add("No hay registros.");
+                Toast.makeText(this, "No hay registros", Toast.LENGTH_SHORT).show();
             }
             conexionDAO.close();
         }
-        adaptador.notifyDataSetChanged();
+
+        // Configuramos el nuevo adaptador
+        adaptador = new DatosAdapter(listaDeDatos, new DatosAdapter.OnItemClickListener() {
+            @Override
+            public void onItemClick(int position) {
+                posicionSeleccionada = position;
+                DatosDTO datoSeleccionado = listaDeDatos.get(position);
+
+                txtid.setText(String.valueOf(datoSeleccionado.getId()));
+                txtnombre.setText(datoSeleccionado.getNombre());
+                txtedad.setText(datoSeleccionado.getEdad());
+                txtcorreo.setText(datoSeleccionado.getCorreo());
+                txttelefono.setText(datoSeleccionado.getTelefono());
+            }
+        });
+        rvDatos.setAdapter(adaptador);
     }
 
     private void limpiarCampos() {
@@ -127,6 +134,7 @@ public class PrincipalActivity extends AppCompatActivity {
         txtnombre.setText("");
         txtedad.setText("");
         txtcorreo.setText("");
+        txttelefono.setText(""); // AÑADIDO
         posicionSeleccionada = -1;
     }
 
@@ -139,25 +147,15 @@ public class PrincipalActivity extends AppCompatActivity {
             Toast.makeText(this, "Seleccione un registro para editar", Toast.LENGTH_SHORT).show();
             return;
         }
-        int rowIndex = posicionSeleccionada / 4;
-        int dataStartIndex = rowIndex * 4;
 
-        if (dataStartIndex + 3 >= datosgv.size()) {
-            Toast.makeText(this, "Error al seleccionar el registro", Toast.LENGTH_SHORT).show();
-            limpiarCampos();
-            return;
-        }
-
-        int id = Integer.parseInt(datosgv.get(dataStartIndex));
-        String nombre = datosgv.get(dataStartIndex + 1);
-        String edad = datosgv.get(dataStartIndex + 2);
-        String correo = datosgv.get(dataStartIndex + 3);
+        DatosDTO datoParaEditar = listaDeDatos.get(posicionSeleccionada);
 
         Intent intent = new Intent(this, ActualizarRegistroActivity.class);
-        intent.putExtra("id", id);
-        intent.putExtra("nombre", nombre);
-        intent.putExtra("edad", edad);
-        intent.putExtra("correo", correo);
+        intent.putExtra("id", datoParaEditar.getId());
+        intent.putExtra("nombre", datoParaEditar.getNombre());
+        intent.putExtra("edad", datoParaEditar.getEdad());
+        intent.putExtra("correo", datoParaEditar.getCorreo());
+        intent.putExtra("telefono", datoParaEditar.getTelefono()); // AÑADIDO
         activityResultLauncher.launch(intent);
     }
 
@@ -166,8 +164,8 @@ public class PrincipalActivity extends AppCompatActivity {
             Toast.makeText(this, "Seleccione un registro para eliminar", Toast.LENGTH_SHORT).show();
             return;
         }
-        int dataStartIndex = (posicionSeleccionada / 4) * 4;
-        final String idParaEliminar = datosgv.get(dataStartIndex);
+
+        final int idParaEliminar = listaDeDatos.get(posicionSeleccionada).getId();
 
         new AlertDialog.Builder(this)
                 .setTitle("Confirmar eliminación")
@@ -177,22 +175,22 @@ public class PrincipalActivity extends AppCompatActivity {
                     ConexionDAO conexionDAO = new ConexionDAO(PrincipalActivity.this);
                     try {
                         conexionDAO.open();
-                        boolean exito = conexionDAO.Elimina(new String[]{idParaEliminar});
+                        boolean exito = conexionDAO.Elimina(new String[]{String.valueOf(idParaEliminar)});
                         conexionDAO.close();
 
                         if (exito) {
                             Toast.makeText(PrincipalActivity.this, "Registro eliminado", Toast.LENGTH_SHORT).show();
-                            cargarDatosEnGridView();
+                            cargarDatos(); // MODIFICADO
                             limpiarCampos();
                         } else {
                             Toast.makeText(PrincipalActivity.this, "Error al eliminar el registro", Toast.LENGTH_SHORT).show();
                         }
                     } catch (Exception e) {
                         Toast.makeText(PrincipalActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                        conexionDAO.close();
+                        if(conexionDAO != null) {
+                            conexionDAO.close();
+                        }
                     }
-
-                    Toast.makeText(PrincipalActivity.this, "Registro eliminado", Toast.LENGTH_SHORT).show();
                     posicionSeleccionada = -1;
                 })
                 .setNegativeButton("No", (dialog, which) -> limpiarCampos())

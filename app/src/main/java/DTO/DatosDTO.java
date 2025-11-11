@@ -3,22 +3,24 @@ package DTO;
 public class DatosDTO {
 
     int id;
-    String nombre, edad, correo;
+    String nombre, edad, correo, telefono;
 
     public DatosDTO() {
     }
 
-    public DatosDTO(String correo, String edad, String nombre, int id) {
-        this.correo = correo;
-        this.edad = edad;
-        this.nombre = nombre;
+    public DatosDTO(int id, String nombre, String edad, String correo, String telefono) {
         this.id = id;
+        this.nombre = nombre;
+        this.edad = edad;
+        this.correo = correo;
+        this.telefono = telefono;
     }
 
-    public DatosDTO(String correo, String edad, String nombre) {
-        this.correo = correo;
-        this.edad = edad;
+    public DatosDTO(String nombre, String edad, String correo, String telefono) {
         this.nombre = nombre;
+        this.edad = edad;
+        this.correo = correo;
+        this.telefono = telefono;
     }
 
     public int getId() {
@@ -51,5 +53,14 @@ public class DatosDTO {
 
     public void setCorreo(String correo) {
         this.correo = correo;
+    }
+
+    // GETTER Y SETTER AÑADIDOS
+    public String getTelefono() {
+        return telefono;
+    }
+
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
     }
 }

@@ -8,7 +8,7 @@ public class DatosHelper extends SQLiteOpenHelper {
 
     private static String NOMBREBD = "8S11";
 
-    private static int VERSIONBD = 1;
+    private static int VERSIONBD = 2;
 
     public static class TABLA{
         public static String NOMBRETABLA = "Datos";
@@ -16,9 +16,10 @@ public class DatosHelper extends SQLiteOpenHelper {
         public static String NOMBRE = "nombre";
         public static String EDAD = "edad";
         public static String CORREO = "correo";
+        public static String TELEFONO = "telefono";
     }
 
-    public static String CONSULTA_CREAR_TABLA = "create table " + TABLA.NOMBRETABLA + "(" + TABLA.ID + " integer not null primary key autoincrement, " + TABLA.NOMBRE + " varchar, " + TABLA.EDAD + " varchar, " + TABLA.CORREO + " varchar)";
+    public static String CONSULTA_CREAR_TABLA = "create table " + TABLA.NOMBRETABLA + "(" + TABLA.ID + " integer not null primary key autoincrement, " + TABLA.NOMBRE + " varchar, " + TABLA.EDAD + " varchar, " + TABLA.CORREO + " varchar, " + TABLA.TELEFONO + " varchar)";
     public static String CONSULTA_ELIMINA_TABLA = "drop table if exists " + TABLA.NOMBRETABLA;
 
     public DatosHelper(Context context) {

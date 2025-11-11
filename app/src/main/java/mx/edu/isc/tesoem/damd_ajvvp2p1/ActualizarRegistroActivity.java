@@ -18,8 +18,7 @@ import DAO.DatosHelper;
 
 public class ActualizarRegistroActivity extends AppCompatActivity {
 
-    EditText etNombreActualizar, etEdadActualizar, etCorreoActualizar;
-
+    EditText etNombreActualizar, etEdadActualizar, etCorreoActualizar, etTelefonoActualizar;
     Button btnActualizar, btnCancelarActualizar;
     private int idRegistro = -1;
 
@@ -32,6 +31,7 @@ public class ActualizarRegistroActivity extends AppCompatActivity {
         etNombreActualizar = findViewById(R.id.etNombreActualizar);
         etEdadActualizar = findViewById(R.id.etEdadActualizar);
         etCorreoActualizar = findViewById(R.id.etCorreoActualizar);
+        etTelefonoActualizar = findViewById(R.id.etTelefonoActualizar);
         btnActualizar = findViewById(R.id.btnActualizar);
         btnCancelarActualizar = findViewById(R.id.btnCancelarActualizar);
 
@@ -39,6 +39,7 @@ public class ActualizarRegistroActivity extends AppCompatActivity {
         String nombreActual = getIntent().getStringExtra("nombre");
         String edadActual = getIntent().getStringExtra("edad");
         String correoActual = getIntent().getStringExtra("correo");
+        String telefonoActual = getIntent().getStringExtra("telefono");
 
         if (idRegistro == -1) {
             Toast.makeText(this, "Error: No se pudo cargar el registro", Toast.LENGTH_LONG).show();
@@ -49,6 +50,7 @@ public class ActualizarRegistroActivity extends AppCompatActivity {
         etNombreActualizar.setText(nombreActual);
         etEdadActualizar.setText(edadActual);
         etCorreoActualizar.setText(correoActual);
+        etTelefonoActualizar.setText(telefonoActual);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -70,8 +72,9 @@ public class ActualizarRegistroActivity extends AppCompatActivity {
         String nombre = etNombreActualizar.getText().toString();
         String edad = etEdadActualizar.getText().toString();
         String correo = etCorreoActualizar.getText().toString();
+        String telefono = etTelefonoActualizar.getText().toString();
 
-        if(nombre.isEmpty() || edad.isEmpty() || correo.isEmpty()){
+        if(nombre.isEmpty() || edad.isEmpty() || correo.isEmpty() || telefono.isEmpty()){
             Toast.makeText(this, "Debe completar todos los campos", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -82,9 +85,10 @@ public class ActualizarRegistroActivity extends AppCompatActivity {
             contentValues.put(DatosHelper.TABLA.NOMBRE, nombre);
             contentValues.put(DatosHelper.TABLA.EDAD, edad);
             contentValues.put(DatosHelper.TABLA.CORREO, correo);
+            contentValues.put(DatosHelper.TABLA.TELEFONO, telefono); // AÑADIDO
 
             conexionDAO.open();
-            boolean exito = conexionDAO.Actualiza(contentValues, new String[]{String.valueOf(getIntent().getIntExtra("id", -1))});
+            boolean exito = conexionDAO.Actualiza(contentValues, new String[]{String.valueOf(idRegistro)});
             conexionDAO.close();
 
             if (exito) {
@@ -92,7 +96,7 @@ public class ActualizarRegistroActivity extends AppCompatActivity {
                 setResult(Activity.RESULT_OK);
                 finish();
             } else {
-                Toast.makeText(this, "Error al registrar el registro", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Error al actualizar el registro", Toast.LENGTH_SHORT).show();
             }
 
         } catch (Exception e) {

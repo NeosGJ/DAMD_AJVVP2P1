@@ -21,6 +21,7 @@ public class NuevoRegistroActivity extends AppCompatActivity {
     EditText etNombre;
     EditText etEdad;
     EditText etCorreo;
+    EditText etTelefono;
     Button btnGrabar;
     Button btnCancelar;
 
@@ -33,6 +34,7 @@ public class NuevoRegistroActivity extends AppCompatActivity {
         etNombre = findViewById(R.id.etNombreNuevo);
         etEdad = findViewById(R.id.etEdadNuevo);
         etCorreo = findViewById(R.id.etCorreoNuevo);
+        etTelefono = findViewById(R.id.etTelefonoNuevo);
         btnGrabar = findViewById(R.id.btnGrabar);
         btnCancelar = findViewById(R.id.btnCancelarNuevo);
 
@@ -56,8 +58,9 @@ public class NuevoRegistroActivity extends AppCompatActivity {
         String nombre = etNombre.getText().toString();
         String edad = etEdad.getText().toString();
         String correo = etCorreo.getText().toString();
+        String telefono = etTelefono.getText().toString();
 
-        if (nombre.isEmpty() || edad.isEmpty() || correo.isEmpty()) {
+        if (nombre.isEmpty() || edad.isEmpty() || correo.isEmpty() || telefono.isEmpty()) {
             Toast.makeText(this, "Debe completar todos los campos", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -68,6 +71,7 @@ public class NuevoRegistroActivity extends AppCompatActivity {
             contentValues.put(DatosHelper.TABLA.NOMBRE, nombre);
             contentValues.put(DatosHelper.TABLA.EDAD, edad);
             contentValues.put(DatosHelper.TABLA.CORREO, correo);
+            contentValues.put(DatosHelper.TABLA.TELEFONO, telefono);
 
             conexionDAO.open();
             boolean exito = conexionDAO.Inserta(contentValues);

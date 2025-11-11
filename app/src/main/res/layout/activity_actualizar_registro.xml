@@ -39,6 +39,14 @@
         android:layout_height="wrap_content"
         android:hint="Correo"
         android:inputType="textEmailAddress"
+        android:layout_marginBottom="8dp"/>
+
+    <EditText
+        android:id="@+id/etTelefonoActualizar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Teléfono"
+        android:inputType="phone"
         android:layout_marginBottom="24dp"/>
 
     <LinearLayout
